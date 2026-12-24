@@ -42,9 +42,12 @@ run <- function() {
     # Save original input
     file.copy("input.gdx", "input_00.gdx", overwrite = TRUE)
 
+    roundSettings <- calibrationRoundSettings(cfg$gms)
+
     # Iterate calibration algorithm
     for (cal_itr in 1:cfg$gms$c_CES_calibration_iterations) {
       cat("CES calibration iteration: ", cal_itr, "\n")
+      timeRoundStart <- Sys.time()
 
       # Update calibration iteration in GAMS file
       Sys.setenv(cm_CES_calibration_iteration = cal_itr)
@@ -85,7 +88,18 @@ run <- function() {
                   overwrite = TRUE,
                   copy.date = TRUE)
         file.copy("fulldata.gdx", "input.gdx", overwrite = TRUE)
-        if (cal_itr < as.integer(cfg$gms$c_CES_calibration_iterations)) {
+
+        # With regional rounds, the calibration ends once the parameters no longer change
+        residual <- NA
+        if (roundSettings$regionalRounds > 0) {
+          roundResults <- readCalibrationRound("fulldata.gdx")
+          logCalibrationRound(cal_itr, roundResults, roundSettings,
+                              minutes = as.numeric(difftime(Sys.time(), timeRoundStart, units = "mins")))
+          residual <- roundResults$residual
+        }
+        lastRound <- isLastCalibrationRound(cal_itr, residual, roundSettings)
+
+        if (! lastRound) {
           unlink(c("abort.gdx", "non_optimal.gdx"))
         } else { # calibration was successful
           file.copy("fulldata.gdx", paste0(cfg$gms$cm_CES_configuration, ".gdx"))
@@ -96,6 +110,8 @@ run <- function() {
 
         # Update file modification time
         fulldata_m_time <- file.info("fulldata.gdx")$mtime
+
+        if (lastRound) break
       } else {
         break
       }

@@ -23,4 +23,5 @@ pm_fedemandInd,parameter,not needed
 pm_fedemandBuild,parameter,not needed
 pm_energy_limit,,
 sm_CES_calibration_iteration,scalar,only applicable during calibration
+sm_CES_calibration_regionalRound,scalar,only applicable during calibration
 cm_H2InBuildOnlyAfter,parameter,???

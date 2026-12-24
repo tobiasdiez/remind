@@ -198,6 +198,12 @@ p80_pvp_itr(ttot,trade,iteration+1)$((ttot.val ge cm_startyear) AND (NOT tradeSe
       )
      ;
 
+*** regional rounds of the CES calibration keep the world market prices
+if (sm_CES_calibration_regionalRound eq 1,
+  p80_pvp_itr(ttot,trade,iteration+1)$((ttot.val ge cm_startyear) AND (NOT tradeSe(trade)))
+  = pm_pvp(ttot,trade);
+);
+
 *AJS* feed updated prices and quantities into the next iteration:
 *ML* adjustments in case of infeasibilities (increase import)
 loop(trade$(NOT tradeSe(trade)),
@@ -251,7 +257,7 @@ if( (smax(tradePe,p80_surplusMax_iter(tradePe,iteration,'2150')) lt (10 * 0.05))
 
 
 ***if thats the case, then start to fade out anticipation terms - begin second phase
-if(s80_fadeoutPriceAnticipStartingPeriod ne 0,
+if(s80_fadeoutPriceAnticipStartingPeriod ne 0 AND sm_CES_calibration_regionalRound eq 0,
  sm_fadeoutPriceAnticip = 0.7**(iteration.val - s80_fadeoutPriceAnticipStartingPeriod + 1);
 );
 display s80_fadeoutPriceAnticipStartingPeriod, sm_fadeoutPriceAnticip;
@@ -646,8 +652,14 @@ display  o80_trackSurplusSign, o80_SurplusOverTolerance, o80_counter_iteration_t
 
 
 
+*** regional rounds of the CES calibration are not meant to converge
+if (sm_CES_calibration_regionalRound eq 1,
+  display "Regional round of the CES calibration: one iteration against fixed world market prices, no Nash convergence intended.";
+);
+
 ***end with failure message if max number of iterations is reached w/o convergence:
-if( (s80_bool eq 0) and (iteration.val eq cm_iteration_max),     !! reached max number of iteration, still no convergence
+if( (s80_bool eq 0) and (iteration.val eq cm_iteration_max)      !! reached max number of iteration, still no convergence
+    and (sm_CES_calibration_regionalRound eq 0),
      OPTION decimals = 3;
      display "################################################################################################";
      display "####################################  Nash Solution Report  ####################################";

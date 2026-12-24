@@ -87,3 +87,4 @@ cm_implicitPriceTarget_tolerance,input,not needed
 cm_implicitPePriceTarget_tolerance,input,not needed
 vm_emiCdrNovel,input,not needed
 sm_GtC_2_MtCO2,scalar,added by codeCheck
+sm_CES_calibration_iteration, scalar, only applicable during calibration

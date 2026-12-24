@@ -14,6 +14,12 @@ if(cm_nash_mode eq 1,
   hybrid.solvelink = 0;  !! activate single-CPU mode for GAMS
 );
 
+*** the only iteration of a regional CES calibration round is also the last one,
+*** for which core/loop.gms activates the solution listing
+if (sm_CES_calibration_regionalRound eq 1,
+  option solprint = off;
+);
+
 loop (all_regi,
   !! only solve for regions that do not have a valid solution from the
   !! last solver iteration
@@ -21,7 +27,10 @@ loop (all_regi,
            OR s80_runInDebug eq 1)
       AND (   p80_repy(all_regi,"modelstat") eq 2
 $ifthen.repeatNonOpt "%cm_repeatNonOpt%" == "off"
-           OR p80_repy(all_regi,"modelstat") eq 7
+           !! regional CES calibration rounds have no next iteration that solves
+           !! non-optimal regions again
+           OR (    p80_repy(all_regi,"modelstat") eq 7
+               AND sm_CES_calibration_regionalRound eq 0)
 $endif.repeatNonOpt
           ),
 
@@ -113,10 +122,20 @@ loop (regi,
 *** set o_modelstat to the highest value across all regions
 o_modelstat
 $ifthen.repeatNonOpt "%cm_repeatNonOpt%" == "off"
-  = smax(regi, p80_repy(regi,"modelstat")$(p80_repy(regi,"modelstat") ne 7));  !! ignoring status 7 
+  = smax(regi,
+      p80_repy(regi,"modelstat")$(
+                                    p80_repy(regi,"modelstat") ne 7            !! ignoring status 7
+                                 OR sm_CES_calibration_regionalRound eq 1 ));  !! except in regional CES calibration rounds
 $else.repeatNonOpt
   = smax(regi, p80_repy(regi,"modelstat"));                                    !! also taking into account status 7
 $endif.repeatNonOpt
+
+*** After the last try, a regional CES calibration round is valid if any region
+*** is optimal. Regions that are not keep their CES parameters in the next round
+*** (see 29_CES_parameters/calibrate/preloop.gms).
+if (sm_CES_calibration_regionalRound eq 1 AND sol_itr.val ge cm_solver_try_max,
+  o_modelstat = smin(regi, p80_repy(regi,"modelstat"));
+);
 
 !! add information if this region was solved in this iteration
 p80_repy_iteration(regi,solveinfo80,iteration)$(

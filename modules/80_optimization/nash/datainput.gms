@@ -37,6 +37,11 @@ cm_iteration_max = 100;
   p80_surplusMaxTolerance("perm") = 3* 300 * 12/44 / 1000;                !! convert MtCO2eq into internal unit GtC
    );
 );
+
+*** a regional round of the CES calibration consists of one iteration
+if (sm_CES_calibration_regionalRound eq 1,
+  cm_iteration_max = 1;
+);
     
 
 *Nash adjustment costs. Involves a trade-off: If set too low, markets jump far away from clearance. Set too high, changes in trade patten over iterations are very slow, convergence takes many many iterations. Default value around 150
@@ -71,6 +76,10 @@ s80_converged = 0;
 ***initialize some convergence process parameters
 s80_fadeoutPriceAnticipStartingPeriod = 0;
 sm_fadeoutPriceAnticip = 1;
+*** regions are price takers in regional rounds of the CES calibration
+if (sm_CES_calibration_regionalRound eq 1,
+  sm_fadeoutPriceAnticip = 0;
+);
 *AJS*technical stuff. We want GAMS to import values for the following variables/parameters from the gdx, it would not do that unless you set them a (any) value beforehand.
 pm_pvp(ttot,trade)$(ttot.val ge 2005) = NA;
 p80_pvpFallback(ttot,trade)$(ttot.val ge 2005) = NA;

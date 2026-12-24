@@ -242,6 +242,14 @@
 *' to computed UE quantity, minus the ppfkap share), such that the quantity trajectories are met for UE.
 *'
 
+*' #### Regional calibration rounds
+*'
+*' With `c_CES_calibration_regionalRounds` > 0, the first calibration iterations are regional rounds: `80_optimization/nash`
+*' solves every region once against the world market prices of `input.gdx`, instead of iterating until the world markets
+*' are cleared. The calculation of the CES parameters is the same as in all other iterations, except that regions without
+*' an optimal solution in the previous regional round keep their parameters. `postsolve.gms` calculates the size of the
+*' next parameter update, which `scripts/start/run.R` uses to decide when to stop.
+*'
 
 *####################### R SECTION START (PHASES) ##############################
 $Ifi "%phase%" == "sets" $include "./modules/29_CES_parameters/calibrate/sets.gms"
@@ -249,6 +257,7 @@ $Ifi "%phase%" == "declarations" $include "./modules/29_CES_parameters/calibrate
 $Ifi "%phase%" == "datainput" $include "./modules/29_CES_parameters/calibrate/datainput.gms"
 $Ifi "%phase%" == "preloop" $include "./modules/29_CES_parameters/calibrate/preloop.gms"
 $Ifi "%phase%" == "bounds" $include "./modules/29_CES_parameters/calibrate/bounds.gms"
+$Ifi "%phase%" == "postsolve" $include "./modules/29_CES_parameters/calibrate/postsolve.gms"
 $Ifi "%phase%" == "output" $include "./modules/29_CES_parameters/calibrate/output.gms"
 *######################## R SECTION END (PHASES) ###############################
 *** EOF ./modules/29_CES_parameters/calibrate/realization.gms

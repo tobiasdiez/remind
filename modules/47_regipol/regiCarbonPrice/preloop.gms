@@ -43,6 +43,14 @@ Execute_Loadpoint 'input_ref' p47_implicitQttyTargetTax = p47_implicitQttyTarget
   );
 $endif.loadFromGDX_implicitQttyTargetTax
 
+*** CES calibration with regional rounds: start from the tax in input.gdx, which is
+*** the result of the previous round. The initial value below would distort the
+*** regional rounds, which end before the tax is adjusted, and would have to be
+*** removed again in every market round.
+if (sm_CES_calibration_iteration gt 0 AND %c_CES_calibration_regionalRounds% gt 0,
+  Execute_Loadpoint 'input' p47_implicitQttyTargetTax = p47_implicitQttyTargetTax;
+);
+
 *** initialize values if not loaded from gdx
 loop((ttot,ext_regi,taxType,targetType,qttyTarget,qttyTargetGroup)$pm_implicitQttyTarget(ttot,ext_regi,taxType,targetType,qttyTarget,qttyTargetGroup),
   loop(all_regi$regi_groupExt(ext_regi,all_regi),

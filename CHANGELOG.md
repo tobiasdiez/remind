@@ -39,6 +39,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   [[#2561](https://github.com/remindmodel/remind/pull/2561)]
 ### added
 
+- **29_CES_parameters, 80_optimization** Regional CES calibration rounds: with `c_CES_calibration_regionalRounds` > 0, the first rounds solve every
+  region only once against fixed world market prices, and the calibration stops when the parameter update is smaller than `c_CES_calibration_tol`
 - **50_damages, 51_internalizeDamages, 53_adaptation** ACCREU damages: new realizations `50_damages/ACCREU` (non-SLR, SLR, labor benefit and mortality damages),
   `51_internalizeDamages/ACCREUitr` and the new module `53_adaptation` (`off`, `ACCREU`) with switches `adaptation`, `cm_SLR`, `cm_mortality`, `cm_adaCostExogenous`, `cm_adaLim`,
   `cm_SCCies`, `cm_SCCprtp` and `path_gdx_adaptationCosts`. The ACCREU coefficient files are not part of the input data yet and have to be provided manually

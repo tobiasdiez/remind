@@ -45,6 +45,24 @@ if (sm_tmp,
 );
 $endif.old_structure
 
+*** If input.gdx is the result of a regional round, regions without an optimal
+*** solution keep their CES parameters: prices derived from such a solution can
+*** move the parameters far off. Take these regions out of the calibration.
+$ifthen.keepParameters "%optimization%" == "nash"
+if (    sm_CES_calibration_iteration gt 1
+    AND sm_CES_calibration_iteration - 1 le %c_CES_calibration_regionalRounds%,
+  Execute_Loadpoint 'input' p29_repy_load = p80_repy;
+  Execute_Loadpoint 'input' p29_CESprice_used = p29_CESprice_used;
+
+  regi_keepCES_29(regi_dyn29(regi))$( p29_repy_load(regi,"modelstat") ne 2 ) = YES;
+  regi_dyn29(regi_keepCES_29) = NO;
+  pm_cesdata(t,regi_keepCES_29(regi),in,cesParameter)
+  = p29_cesdata_load(t,regi,in,cesParameter);
+
+  display "regions that keep their CES parameters", regi_keepCES_29;
+);
+$endif.keepParameters
+
 
 ***_____________________________START OF:  1 - CALCULATE PRICES _____________________________
 *** In the first iteration with a changed CES structure, ppf prices are set to an initial default.
@@ -1309,5 +1327,20 @@ if (sm_tmp eq 1,
   execute_unload "abort.gdx";
   abort "Assertion of industry energy limits failed. See .log file for details.";
 );
+
+*** Prices the CES parameters of this round are based on, to measure the size of
+*** the next update in postsolve.gms. Regions that keep their CES parameters also
+*** keep these prices, which were loaded above.
+p29_CESprice_used(t_29(t),regi_dyn29(regi),in_CESprice_29(in))
+  = p29_CESderivative(t,regi,"inco",in)$( ppf_29(in) )
+  + sum(cesOut2cesIn(out,in),
+      p29_CESderivative(t,regi,out,in)
+    )$( NOT ppf_29(in) );
+
+*** Restore the CES parameters of these regions, because some of the statements
+*** above are not limited to regi_dyn29. Then treat them like all other regions.
+pm_cesdata(t,regi_keepCES_29(regi),in,cesParameter)
+  = p29_cesdata_load(t,regi,in,cesParameter);
+regi_dyn29(regi_keepCES_29) = YES;
 
 *** EOF ./modules/29_CES_parameters/calibrate/preloop.gms

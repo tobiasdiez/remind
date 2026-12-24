@@ -107,6 +107,10 @@ The calibration can further be adjusted using the following switches:
   afterwards.  More iterations generally lead to better convergence but longer
   runtime, as each iteration is an additional REMIND run: select an appropriate
   slurm configuration to allow for longer runtime, usually more than 24 hours.
+- `c_CES_calibration_regionalRounds` (default = 0): Number of regional rounds at
+  the start of the calibration, see [below](#regional-calibration-rounds).
+- `c_CES_calibration_tol` (default = 0.002): With regional rounds, the calibration
+  stops as soon as the next parameter update is smaller than this value.
 - `c_CES_calibration_new_structure`: Switch to set a default price for the
   primary production factors instead of deriving prices from a `.gdx` file.
   If the structure of the CES tree has changed, this switch is necessary
@@ -121,6 +125,36 @@ The calibration can further be adjusted using the following switches:
 - `c_CES_calibration_write_prices`: Writes the prices (calculated as partial 
   derivatives on the CES production function) into the file `pm_cesdata_price`.
   Can help finding a suitable value for `cm_CES_calibration_default_price`.
+
+### Regional calibration rounds
+
+By default, every calibration iteration is a full Nash run, although most of its
+Nash iterations only clear the world markets again. With
+`c_CES_calibration_regionalRounds` = n > 0, the first n calibration iterations are
+*regional rounds* instead: after the usual parameter update, every region is
+solved only once, against the world market prices of `input.gdx` and without price
+anticipation. The iterations after that are *market rounds*, which are full Nash
+runs, so that the final parameters are consistent with the world markets.
+
+- The parameter update is the same in both types of rounds.
+- After each market round, the calibration stops if the next update would be
+  smaller than `c_CES_calibration_tol`. The size of the update is the
+  value-weighted RMS of the log change of the prices from which the CES
+  parameters are calculated.
+- `c_CES_calibration_iterations` is the maximum number of iterations, including the
+  regional rounds. For instance, use 10 regional rounds and 13 iterations. Use at
+  least 6 regional rounds, because the bounds on industry quantities are relaxed
+  during the first five iterations.
+- Regions without an optimal solution are solved a second time in a regional
+  round. If there is still no optimal solution, the region keeps its CES
+  parameters in the next iteration.
+- `CES_calibration_rounds.csv` lists for each iteration the type, the number of Nash
+  iterations, the run time, the size of the next update (in total and by region)
+  and the regions without an optimal solution. If the last market round is still
+  above the tolerance, continue the calibration from its `fulldata.gdx`.
+- This requires `optimization` = nash, and an `input.gdx` that contains the taxes of
+  the quantity targets (`cm_implicitQttyTarget`). These are not reset at the start
+  of each iteration.
 
 ### Running
 

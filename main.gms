@@ -2249,6 +2249,17 @@ $setGlobal cm_APssp  FROMGDPSSP          !! def = FROMGDPSSP !! regexp = SSP1|SS
 $setGlobal cm_APscen  SMIPbySSP          !! def = SMIPbySSP !! regexp = CLE|SLE|MTFR|SMIPbySSP|SMIPVLLO 
 $setglobal cm_CES_configuration  indu_subsectors-buil_simple-tran_edge_esm-GDPpop_SSP2-En_SSP2-Kap_debt_limit-Reg_62eff8f7   !! this will be changed by start_run()
 $setglobal c_CES_calibration_iterations  10     !!  def  =  10
+*' c_CES_calibration_regionalRounds "number of regional rounds at the start of a CES calibration (requires optimization = nash)"
+*'
+*' * (0): every calibration round is a full Nash run, and there are always c_CES_calibration_iterations rounds
+*' * (n > 0): in the first n rounds, every region is solved once against the world market prices of input.gdx (one Nash iteration without
+*'   price anticipation). The rounds after that are full Nash runs (market rounds), until the next parameter update is smaller than
+*'   c_CES_calibration_tol. c_CES_calibration_iterations is then the maximum number of rounds, regional rounds included.
+*'   Use at least 6, because the bounds on industry quantities are relaxed over rounds 1 to 5, and set c_CES_calibration_iterations
+*'   two or three rounds higher. input.gdx has to contain the taxes of the quantity targets (cm_implicitQttyTarget).
+$setglobal c_CES_calibration_regionalRounds  0     !!  def  =  0  !! regexp = is.nonnegative
+*' c_CES_calibration_tol "with c_CES_calibration_regionalRounds > 0, stop the CES calibration after a market round if the next parameter update is smaller than this. Measured as value-weighted RMS of the log change of the prices that the CES parameters are calculated from [1]"
+$setglobal c_CES_calibration_tol  0.002     !!  def  =  0.002  !! regexp = is.nonnegative
 $setglobal c_CES_calibration_industry_FE_target  1
 *' setting which region is to be tested in the one-region test run (80_optimization = testOneRegi)
 $setglobal c_testOneRegi_region  EUR       !! def = EUR  !! regexp = [A-Z]{3}

@@ -41,9 +41,6 @@ do
 	# get CES configuration as base for file names
 	CES_config=$( sed -n 's/ *cm_CES_configuration: *//p' cfg.txt 2>/dev/null )
 
-	# get designated last calibration iteration
-	CES_itr=$( sed -n 's/ *c_CES_calibration_iterations:[^0-9]*\([0-9]\+\).*/\1/p' cfg.txt 2>/dev/null )
-
 	# skip if configuration is missing
 	if [ -z "$CES_config" ]
 	then
@@ -56,7 +53,7 @@ do
 	# count errors while copying
 	error=0
 
-	cp "$CES_config"_ITERATION_"$CES_itr".inc "$OLDPWD"/"$CES_config".inc
+	cp "$CES_config".inc "$OLDPWD"/
 	error+="$?"
 	cp "$CES_config".gdx "$OLDPWD"/
 	error+="$?"

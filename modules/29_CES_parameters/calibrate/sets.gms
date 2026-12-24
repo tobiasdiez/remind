@@ -98,6 +98,13 @@ eff_scale_par   "parameters for scaling certain efficiencies during calibration"
 
 alias(cesOut2cesIn_below,cesOut2cesIn_below2);
 
+Sets
+  regi_keepCES_29(all_regi)   "regions that keep their CES parameters in this calibration round, because their last solution is not optimal"
+  /   /
+  in_CESprice_29(all_in)      "production factors whose prices determine the CES parameters: ppf_29 except labour, and the leaves of the beyond calibration"
+  /   /
+;
+
 t_29(ttot) = NO;
 t_29(t) = YES;
 t_29("2110") = NO;

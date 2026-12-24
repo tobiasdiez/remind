@@ -8,6 +8,7 @@
 
 Scalars
   s29_CES_calibration_new_structure    "CES structure differs from input.gdx"  /%c_CES_calibration_new_structure%/
+  s29_calibrationResidual              "size of the next CES parameter update: value-weighted RMS of the log change of p29_CESprice over all regions [1]"
 ;
 
 Parameters
@@ -30,6 +31,12 @@ Parameters
   p29_t_tmp(tall)                                      "tmp value for calculations over t"
 
   p29_share_H2HTH_traj_indst(ttot,all_regi,all_in)     "H2 and electricity HTH baseline trajectories as share of gas (for H2) and low-temperature electricity (for HTH electricity) trajectories in industry"
+
+  p29_repy_load(all_regi,*)                            "solver status of the regions (p80_repy) from input.gdx"
+  p29_CESprice(tall,all_regi,all_in)                   "CES prices at the solution, from which the next calibration round calculates the CES parameters, before smoothing"
+  p29_CESprice_used(tall,all_regi,all_in)              "CES prices from which the current CES parameters were calculated, before smoothing"
+  p29_CESvalueShare(tall,all_regi,all_in)              "value share of production factors in GDP at the solution [1]"
+  p29_calibrationResidual(all_regi)                    "size of the next CES parameter update by region: value-weighted RMS of the log change of p29_CESprice [1]"
 ;
 
 *** Load calibration iteration number from environment variable
@@ -39,6 +46,13 @@ sm_CES_calibration_iteration = errorlevel;
 if (sm_CES_calibration_iteration lt 1,
   abort "sm_CES_calibration_iteration is zero.  Is cm_CES_calibration_iteration unset?";
 );
+
+*** the first c_CES_calibration_regionalRounds rounds are regional rounds
+$ifthen.regionalRounds "%optimization%" == "nash"
+if (sm_CES_calibration_iteration le %c_CES_calibration_regionalRounds%,
+  sm_CES_calibration_regionalRound = 1;
+);
+$endif.regionalRounds
 
 file file_CES_calibration / "CES_calibration.csv" /;
 

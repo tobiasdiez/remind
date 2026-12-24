@@ -141,6 +141,9 @@ loop (cesOut2cesIn(out,in)$(in_beyond_calib_29(in) AND ppf(in)),
 ipf_beyond_last(out) = YES;
 );
 
+in_CESprice_29(ppf_29(in))$( NOT sameas(in,"lab") ) = YES;
+in_CESprice_29(in_beyond_calib_29_excludeRoot(in))$( NOT ipf_beyond_29(in) ) = YES;
+
 *** End of Sets calculation
 
 Parameter
