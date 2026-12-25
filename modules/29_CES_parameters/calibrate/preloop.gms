@@ -56,8 +56,9 @@ if (    sm_CES_calibration_iteration gt 1
 
   regi_keepCES_29(regi_dyn29(regi))$( p29_repy_load(regi,"modelstat") ne 2 ) = YES;
   regi_dyn29(regi_keepCES_29) = NO;
+*** datainput.gms fills missing rho with a placeholder, so take rho only for nodes that have inputs
   pm_cesdata(t,regi_keepCES_29(regi),in,cesParameter)
-  = p29_cesdata_load(t,regi,in,cesParameter);
+  = p29_cesdata_load(t,regi,in,cesParameter)$( ipf(in) OR NOT sameas(cesParameter,"rho") );
 
   display "regions that keep their CES parameters", regi_keepCES_29;
 );
@@ -1340,7 +1341,7 @@ p29_CESprice_used(t_29(t),regi_dyn29(regi),in_CESprice_29(in))
 *** Restore the CES parameters of these regions, because some of the statements
 *** above are not limited to regi_dyn29. Then treat them like all other regions.
 pm_cesdata(t,regi_keepCES_29(regi),in,cesParameter)
-  = p29_cesdata_load(t,regi,in,cesParameter);
+  = p29_cesdata_load(t,regi,in,cesParameter)$( ipf(in) OR NOT sameas(cesParameter,"rho") );
 regi_dyn29(regi_keepCES_29) = YES;
 
 *** EOF ./modules/29_CES_parameters/calibrate/preloop.gms
